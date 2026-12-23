@@ -1,0 +1,281 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "JSONPlaceholder API",
+    "description": "Free fake REST API for testing. Demonstrates variable chaining: create a post → capture its ID → fetch and delete it using that same ID.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "https://jsonplaceholder.typicode.com" }
+  ],
+  "paths": {
+    "/posts": {
+      "get": {
+        "tags": ["Posts"],
+        "summary": "List all posts",
+        "description": "Returns 100 posts. Tests: status 200, first item has an id, content-type is application/json.",
+        "operationId": "listPosts",
+        "parameters": [
+          {
+            "name": "_limit",
+            "in": "query",
+            "description": "Limit number of results",
+            "required": false,
+            "schema": { "type": "integer", "example": 5 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of posts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Post" }
+                },
+                "example": [
+                  { "userId": 1, "id": 1, "title": "sunt aut facere repellat provident", "body": "quia et suscipit" }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Posts"],
+        "summary": "Create a post",
+        "description": "Creates a new post. IMPORTANT: captures the returned 'id' as CREATED_POST_ID for use in subsequent requests.",
+        "operationId": "createPost",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NewPost" },
+              "example": {
+                "title": "My Test Post Title",
+                "body": "This is the body of my test post created during API testing.",
+                "userId": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created post with assigned id",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": 101,
+                  "title": "My Test Post Title",
+                  "body": "This is the body of my test post created during API testing.",
+                  "userId": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/posts/{id}": {
+      "get": {
+        "tags": ["Posts"],
+        "summary": "Get post by ID",
+        "description": "Fetches the post we just created. Uses {{CREATED_POST_ID}} from the create step.",
+        "operationId": "getPost",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Post ID — use {{CREATED_POST_ID}} for chaining",
+            "schema": { "type": "integer", "example": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Single post",
+            "content": {
+              "application/json": {
+                "example": {
+                  "userId": 1, "id": 1,
+                  "title": "sunt aut facere repellat provident",
+                  "body": "quia et suscipit"
+                }
+              }
+            }
+          },
+          "404": { "description": "Post not found" }
+        }
+      },
+      "put": {
+        "tags": ["Posts"],
+        "summary": "Update a post",
+        "description": "Fully replaces a post. Uses {{CREATED_POST_ID}} from the create step.",
+        "operationId": "updatePost",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "example": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "id": 1,
+                "title": "Updated Post Title",
+                "body": "This post content has been updated via PUT request.",
+                "userId": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated post",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": 1,
+                  "title": "Updated Post Title",
+                  "body": "This post content has been updated via PUT request.",
+                  "userId": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Posts"],
+        "summary": "Delete a post",
+        "description": "Deletes the post we created. Uses {{CREATED_POST_ID}} — demonstrates full lifecycle chaining.",
+        "operationId": "deletePost",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Post ID to delete — use {{CREATED_POST_ID}}",
+            "schema": { "type": "integer", "example": 1 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Empty object returned on success" }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "List all users",
+        "description": "Returns 10 users. Tests status code, first user has an email field.",
+        "operationId": "listUsers",
+        "responses": {
+          "200": {
+            "description": "Array of users",
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "id": 1, "name": "Leanne Graham", "username": "Bret",
+                    "email": "Sincere@april.biz",
+                    "address": { "street": "Kulas Light", "city": "Gwenborough", "zipcode": "92998-3874" },
+                    "phone": "1-770-736-0988 x56442", "website": "hildegard.org"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{id}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get user by ID",
+        "description": "Fetches a single user. Tests that name and email fields exist.",
+        "operationId": "getUser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "example": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User object",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": 1, "name": "Leanne Graham", "username": "Bret",
+                  "email": "Sincere@april.biz"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comments": {
+      "get": {
+        "tags": ["Comments"],
+        "summary": "Get comments for a post",
+        "description": "Fetch comments filtered by postId query param.",
+        "operationId": "getComments",
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "query",
+            "description": "Filter comments by post — use {{CREATED_POST_ID}} for chaining",
+            "required": false,
+            "schema": { "type": "integer", "example": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of comments",
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "postId": 1, "id": 1, "name": "id labore ex et quam laborum",
+                    "email": "Eliseo@gardner.biz",
+                    "body": "laudantium enim quasi est quidem magnam voluptate ipsam eos"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Post": {
+        "type": "object",
+        "properties": {
+          "userId": { "type": "integer", "example": 1 },
+          "id": { "type": "integer", "example": 1 },
+          "title": { "type": "string", "example": "My Test Post Title" },
+          "body": { "type": "string", "example": "This is the body of the post." }
+        }
+      },
+      "NewPost": {
+        "type": "object",
+        "required": ["title", "body", "userId"],
+        "properties": {
+          "title": { "type": "string", "example": "My Test Post Title" },
+          "body": { "type": "string", "example": "This is the body of my test post created during API testing." },
+          "userId": { "type": "integer", "example": 1 }
+        }
+      }
+    }
+  }
+}
